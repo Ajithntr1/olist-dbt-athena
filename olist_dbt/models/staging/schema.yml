@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+  - name: stg_order_items
+    columns:
+      - name: order_item_key
+        tests: [not_null, unique]
+  - name: stg_order_payments
+    columns:
+      - name: payment_key
+        tests: [not_null, unique]
+  - name: stg_order_reviews
+    columns:
+      - name: order_id
+        tests: [not_null]
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+  - name: stg_sellers
+    columns:
+      - name: seller_id
+        tests: [not_null, unique]
+  - name: stg_category_translation
+    columns:
+      - name: category_name_pt
+        tests: [not_null, unique]

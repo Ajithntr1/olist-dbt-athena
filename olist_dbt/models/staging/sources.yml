@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: olist_raw
+    schema: olist_raw
+    tables:
+      - name: orders
+        columns:
+          - name: order_id
+            tests: [not_null, unique]
+      - name: customers
+        columns:
+          - name: customer_id
+            tests: [not_null, unique]
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: products
+      - name: sellers
+      - name: product_category_name_translation

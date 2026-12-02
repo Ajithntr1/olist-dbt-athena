@@ -1,0 +1,11 @@
+target/
+logs/
+dbt_packages/
+*.pem
+.env
+out/
+*.parquet
+.ipynb_checkpoints/
+olist_dbt/profiles.yml
+
+olist_dbt/.user.yml
