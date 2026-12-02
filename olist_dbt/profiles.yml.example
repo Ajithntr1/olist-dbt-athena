@@ -6,7 +6,10 @@ olist_dbt:
       region_name: ap-southeast-2
       database: awsdatacatalog
       schema: analytics_dev
-      s3_staging_dir: s3://eshwari-ae-lake-8a550226/athena-results/
-      s3_data_dir: s3://eshwari-ae-lake-8a550226/marts/
+      s3_staging_dir: s3://<your-bucket>/athena-results/
+      s3_data_dir: s3://<your-bucket>/marts/
       work_group: primary
       threads: 4
+      # AWS credentials are NOT stored here.
+      # dbt-athena reads AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_DEFAULT_REGION
+      # from the environment, or uses an IAM role in CI.
