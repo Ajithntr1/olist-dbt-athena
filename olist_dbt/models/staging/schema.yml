@@ -20,6 +20,12 @@ models:
     columns:
       - name: order_id            # review_id is NOT unique in Olist
         tests: [not_null]
+      - name: review_score
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
   - name: stg_products
     columns:
       - name: product_id

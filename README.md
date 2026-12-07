@@ -18,9 +18,11 @@ Kaggle CSV -> Parquet (DuckDB) -> S3 -> Glue Crawler -> Athena -> dbt -> marts
 - **marts** (tables, Parquet in S3):
   - `fct_orders`: **one row per order** (revenue, payment total, review score, delivery days, late flag)
   - `dim_customers`: **one row per customer_unique_id**
+  - `dim_products`: **one row per product**, with English category name
+  - `fct_order_items`: **one row per order item**, for revenue by product and seller
 
 ## Data quality
-26 dbt tests: unique and not_null on every primary key, `relationships` (fct to dim) and `accepted_values` on order status.
+33 dbt tests: unique and not_null on every primary key, `relationships` (fct to dim), `accepted_values` on order status, `dbt_utils.accepted_range` on review scores (1 to 5) and a singular test on item totals.
 
 ## Design decisions
 - `customer_id` in Olist is one id per order, so the customer dimension is keyed on `customer_unique_id`.
@@ -41,10 +43,14 @@ group by 1;
 
 Caveat: this shows correlation, not causation. Late orders may also differ by region or category.
 
+## More insights
+- 99,441 orders came from 96,096 distinct customers, so about 3,345 orders were repeat purchases.
+- `watches_gifts` sells about 5,900 items but ranks 2nd in revenue (about $199 per item); `bed_bath_table` sells the most items (about 11,000) but ranks 3rd (about $93 per item).
+
 ## Run it
 1. Create an S3 bucket and a Glue database `olist_raw`, then crawl the Parquet files.
 2. Copy `olist_dbt/profiles.yml.example` to `profiles.yml` and set your bucket.
 3. `pip install dbt-core dbt-athena-community`, then `dbt build`.
 
 ## Roadmap
-`dim_products`, incremental models, `dbt_utils` tests, GitHub Actions CI.
+Incremental models, GitHub Actions CI, Airflow orchestration.
