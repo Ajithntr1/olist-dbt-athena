@@ -20,14 +20,16 @@ Kaggle CSV -> Parquet (DuckDB) -> S3 -> Glue Crawler -> Athena -> dbt -> marts
   - `dim_customers`: **one row per customer_unique_id**
   - `dim_products`: **one row per product**, with English category name
   - `fct_order_items`: **one row per order item**, for revenue by product and seller
+  - `fct_orders_monthly`: incremental, partitioned by month (`insert_overwrite`)
 
 ## Data quality
-33 dbt tests: unique and not_null on every primary key, `relationships` (fct to dim), `accepted_values` on order status, `dbt_utils.accepted_range` on review scores (1 to 5) and a singular test on item totals.
+34 dbt tests: unique and not_null on every primary key, `relationships` (fct to dim), `accepted_values` on order status, `dbt_utils.accepted_range` on review scores (1 to 5) and a singular test on item totals.
 
 ## Design decisions
 - `customer_id` in Olist is one id per order, so the customer dimension is keyed on `customer_unique_id`.
 - Order items, payments and reviews are aggregated to order grain before joining, to avoid row fan-out.
 - `review_id` is not unique in the source data, so it is tested for presence only.
+- With `insert_overwrite`, the incremental filter must start on a partition boundary. A mid-month cutoff rewrote one partition with partial data and lost 12 rows. I found it by reconciling against `fct_orders`, fixed the filter, and added a test that compares both tables.
 
 ## Example insight
 Late deliveries (delivered after the estimated date) are 8.1% of delivered orders
