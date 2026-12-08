@@ -1,5 +1,7 @@
 # Olist Analytics Engineering: dbt + AWS Athena
 
+![dbt CI](https://github.com/Ajithntr1/olist-dbt-athena/actions/workflows/ci.yml/badge.svg)
+
 Analytics engineering pipeline on the Olist Brazilian e-commerce dataset (~100k orders).
 
 ## Architecture
@@ -12,6 +14,7 @@ Kaggle CSV -> Parquet (DuckDB) -> S3 -> Glue Crawler -> Athena -> dbt -> marts
 | Catalog | AWS Glue Data Catalog |
 | Query engine | Amazon Athena |
 | Transformation | dbt-core + dbt-athena |
+| CI | GitHub Actions |
 
 ## Models
 - **staging** (views): 1:1 with raw tables, renamed and typed. No business logic.
@@ -24,6 +27,13 @@ Kaggle CSV -> Parquet (DuckDB) -> S3 -> Glue Crawler -> Athena -> dbt -> marts
 
 ## Data quality
 34 dbt tests: unique and not_null on every primary key, `relationships` (fct to dim), `accepted_values` on order status, `dbt_utils.accepted_range` on review scores (1 to 5) and a singular test on item totals.
+
+## CI
+
+Every pull request to `main` runs `dbt build` on GitHub Actions against Athena:
+- Builds all models and runs all tests in an isolated schema (`analytics_ci_pr<N>`)
+- Drops the schema afterwards; an S3 lifecycle rule expires leftover files after 1 day
+- Merging is blocked unless the check passes (branch ruleset on `main`)
 
 ## Design decisions
 - `customer_id` in Olist is one id per order, so the customer dimension is keyed on `customer_unique_id`.
@@ -53,6 +63,7 @@ Caveat: this shows correlation, not causation. Late orders may also differ by re
 1. Create an S3 bucket and a Glue database `olist_raw`, then crawl the Parquet files.
 2. Copy `olist_dbt/profiles.yml.example` to `profiles.yml` and set your bucket.
 3. `pip install dbt-core dbt-athena-community`, then `dbt build`.
+4. For CI, add `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as GitHub repository secrets.
 
 ## Roadmap
-Incremental models, GitHub Actions CI, Airflow orchestration.
+Done: incremental models, GitHub Actions CI. Next: scheduled runs, Airflow orchestration.
