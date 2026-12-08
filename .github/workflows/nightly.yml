@@ -1,0 +1,42 @@
+name: Nightly dbt build
+on:
+  schedule:
+    - cron: "30 20 * * *"   # 20:30 UTC = 06:30 AEST daily
+  workflow_dispatch:         # lets you run it manually
+
+env:
+  AWS_REGION: ap-southeast-2
+  AWS_DEFAULT_REGION: ap-southeast-2
+
+jobs:
+  dbt-nightly:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: olist_dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install dbt-athena-community
+      - name: Write profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml <<EOF
+          olist_dbt:
+            target: prod
+            outputs:
+              prod:
+                type: athena
+                region_name: ap-southeast-2
+                s3_staging_dir: s3://eshwari-ae-lake-8a550226/dbt-ci/
+                database: awsdatacatalog
+                schema: analytics_dev
+                threads: 4
+          EOF
+      - run: dbt deps
+      - run: dbt build
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
