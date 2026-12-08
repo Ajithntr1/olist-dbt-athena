@@ -1,0 +1,42 @@
+name: dbt CI
+on:
+  pull_request:
+    branches: [main]
+
+env:
+  AWS_REGION: ap-southeast-2
+  AWS_DEFAULT_REGION: ap-southeast-2
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install dbt-athena-community
+      - name: Write profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml <<EOF
+          olist_dbt_athena:            # <-- must match 'profile:' in dbt_project.yml
+            target: ci
+            outputs:
+              ci:
+                type: athena
+                region_name: ap-southeast-2
+                s3_staging_dir: s3://YOUR-ATHENA-RESULTS-BUCKET/dbt-ci/
+                database: awsdatacatalog
+                schema: analytics_ci_pr${{ github.event.number }}
+                threads: 4
+          EOF
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: dbt deps
+      - run: dbt build
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
